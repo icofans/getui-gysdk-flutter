@@ -1,7 +1,20 @@
 #import "GysdkFlutterPlugin.h"
 #import <GeYanSdk/GeYanSdk.h>
 
-  
+#ifndef GYFLUT_ENABLE_VERBOSE_LOG
+#if defined(DEBUG) && DEBUG
+#define GYFLUT_ENABLE_VERBOSE_LOG 1
+#else
+#define GYFLUT_ENABLE_VERBOSE_LOG 0
+#endif
+#endif
+
+#if GYFLUT_ENABLE_VERBOSE_LOG
+#define GYFLUT_LOG(...) NSLog(__VA_ARGS__)
+#else
+#define GYFLUT_LOG(...) do { } while (0)
+#endif
+
 @interface GysdkFlutterPlugin() {
     BOOL _started;
     NSDictionary *_launchOptions;
@@ -52,7 +65,7 @@
     int preLoginTimeout = [ConfigurationInfo[@"preLoginTimeout"] intValue];
     int eloginTimeout = [ConfigurationInfo[@"eloginTimeout"] intValue];
     NSString *appId = ConfigurationInfo[@"appId"];
-    NSLog(@"\n>>>GYSDK startSdk debug:%@ preLoginTimeout:%@ eloginTimeout:%@ appId:%@",@(debug),@(preLoginTimeout),@(preLoginTimeout),appId);
+    GYFLUT_LOG(@"\n>>>GYSDK startSdk debug:%@ preLoginTimeout:%@ eloginTimeout:%@ appId:%@",@(debug),@(preLoginTimeout),@(preLoginTimeout),appId);
     if (debug) {
         [GeYanSdk setDebug:debug];
     }
@@ -63,9 +76,9 @@
     [GeYanSdk startWithAppId:appId
                 withCallback:^(BOOL isSuccess, NSError *error, NSString *gtcid) {
         if (isSuccess) {
-            NSLog(@"\n>>>GTSDK startWithAppId gtcid:%@", gtcid);
+            GYFLUT_LOG(@"\n>>>GTSDK startWithAppId gtcid:%@", gtcid);
         } else {
-            NSLog(@"\n>>>GYSDK startWithAppId gtcid:%@", error);
+            GYFLUT_LOG(@"\n>>>GYSDK startWithAppId gtcid:%@", error);
         }
      
         [ws.channel invokeMethod:@"initGySdkCallBack" arguments:   @{@"msg":isSuccess ? @"成功" :@"失败",
@@ -78,7 +91,7 @@
 - (void)ePreLogin:(FlutterMethodCall*)call result:(FlutterResult)result {
     __weak GysdkFlutterPlugin * ws = self;
     [GeYanSdk preGetToken:^(NSDictionary *preDic) {
-        NSLog(@"\n>>>GYSDK preGetToken: %@ %@", preDic, preDic[@"msg"]);
+        GYFLUT_LOG(@"\n>>>GYSDK preGetToken: %@ %@", preDic, preDic[@"msg"]);
         [ws.channel invokeMethod:@"preloginCallback" arguments:preDic];
     }];
 }
@@ -86,7 +99,7 @@
 - (void)login:(FlutterMethodCall*)call result:(FlutterResult)result {
     __weak GysdkFlutterPlugin *ws = self;
     [GyOneLoginPro requestTokenWithCompletion:^(NSDictionary * _Nullable result) {
-        NSLog(@"\n>>>GYSDK login: %@ %@", result, result[@"msg"]);
+        GYFLUT_LOG(@"\n>>>GYSDK login: %@ %@", result, result[@"msg"]);
         [ws.channel invokeMethod:@"loginCallBack" arguments:result];
     }];
 }
